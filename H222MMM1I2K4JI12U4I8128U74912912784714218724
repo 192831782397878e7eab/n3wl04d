@@ -1,0 +1,177 @@
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DiscordInviteUI"
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local BlurEffect = Instance.new("BlurEffect")
+BlurEffect.Size = 0
+BlurEffect.Parent = game:GetService("Lighting")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 0, 0, 0)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BackgroundTransparency = 1
+MainFrame.BorderSizePixel = 0
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 5)
+UICorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+UIStroke.Color = Color3.fromRGB(60, 60, 60)
+UIStroke.LineJoinMode = Enum.LineJoinMode.Round
+UIStroke.Thickness = 2
+UIStroke.Parent = MainFrame
+
+local ImageLabel = Instance.new("ImageLabel")
+ImageLabel.Size = UDim2.new(0, 0, 0, 0)
+ImageLabel.Position = UDim2.new(0.5, 0, 0.3, 0)
+ImageLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+ImageLabel.BackgroundTransparency = 1
+ImageLabel.Image = "rbxassetid://95946082354422"
+ImageLabel.ScaleType = Enum.ScaleType.Fit
+ImageLabel.Parent = MainFrame
+
+local TextLabel = Instance.new("TextLabel")
+TextLabel.Size = UDim2.new(0, 0, 0, 0)
+TextLabel.Position = UDim2.new(0.5, 0, 0.65, 0)
+TextLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+TextLabel.BackgroundTransparency = 1
+TextLabel.Text = "Discord invite copied to clipboard!"
+TextLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TextLabel.TextSize = 16
+TextLabel.Font = Enum.Font.Gotham
+TextLabel.TextTransparency = 1
+TextLabel.TextWrapped = true
+TextLabel.Parent = MainFrame
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Size = UDim2.new(0, 100, 0, 30)
+CloseButton.Position = UDim2.new(0.5, 0, 0.85, 0)
+CloseButton.AnchorPoint = Vector2.new(0.5, 0.5)
+CloseButton.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+CloseButton.Text = "Close"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 14
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Visible = false
+CloseButton.Parent = MainFrame
+
+local CloseButtonCorner = Instance.new("UICorner")
+CloseButtonCorner.CornerRadius = UDim.new(0, 6)
+CloseButtonCorner.Parent = CloseButton
+
+local SoundEffect = Instance.new("Sound")
+SoundEffect.SoundId = "rbxassetid://998971542"
+SoundEffect.Volume = 100
+SoundEffect.Parent = game:GetService("SoundService")
+
+local function copyDiscordInvite()
+    local invite = "https://discord.com/invite/gmt4RFk2ms"
+    pcall(function()
+        setclipboard(invite)
+    end)
+end
+
+local function animateIn()
+    SoundEffect:Play()
+    local blurTween = TweenService:Create(
+        BlurEffect,
+        TweenInfo.new(1.5, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+        {Size = 24}
+    )
+    blurTween:Play()
+    
+    local frameTween = TweenService:Create(
+        MainFrame,
+        TweenInfo.new(1, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 250, 0, 250), BackgroundTransparency = 0}
+    )
+    frameTween:Play()
+    
+    task.wait(0.3)
+    local imageTween = TweenService:Create(
+        ImageLabel,
+        TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 200, 0, 200)}
+    )
+    imageTween:Play()
+    
+    task.wait(0.5)
+    local textTween = TweenService:Create(
+        TextLabel,
+        TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 280, 0, 50), TextTransparency = 0}
+    )
+    textTween:Play()
+    
+    task.wait(0.5)
+    copyDiscordInvite()
+    
+    task.wait(0.5)
+    CloseButton.Visible = true
+    local buttonTween = TweenService:Create(
+        CloseButton,
+        TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {BackgroundTransparency = 0}
+    )
+    buttonTween:Play()
+end
+
+local function closeUI()
+    local blurTween = TweenService:Create(
+        BlurEffect,
+        TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = 0}
+    )
+    blurTween:Play()
+    
+    local frameTween = TweenService:Create(
+        MainFrame,
+        TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 0, 0, 0), BackgroundTransparency = 1}
+    )
+    frameTween:Play()
+    
+    local imageTween = TweenService:Create(
+        ImageLabel,
+        TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 0, 0, 0)}
+    )
+    imageTween:Play()
+    
+    local textTween = TweenService:Create(
+        TextLabel,
+        TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {Size = UDim2.new(0, 0, 0, 0), TextTransparency = 1}
+    )
+    textTween:Play()
+    
+    local buttonTween = TweenService:Create(
+        CloseButton,
+        TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        {BackgroundTransparency = 1}
+    )
+    buttonTween:Play()
+    
+    task.wait(0.8)
+    ScreenGui:Destroy()
+    BlurEffect:Destroy()
+end
+
+CloseButton.MouseButton1Click:Connect(closeUI)
+animateIn()
+UserInputService.InputBegan:Connect(function(input, processed)
+    if not processed and input.KeyCode == Enum.KeyCode.Escape then
+        closeUI()
+    end
+end)
